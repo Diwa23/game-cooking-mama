@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cooking Mama - Mini Kitchen Game</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @keyframes pulse-fast {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        .animate-pulse-fast {
+            animation: pulse-fast 0.3s infinite;
+        }
+    </style>
+</head>
+<body class="bg-pink-100 font-sans min-h-screen flex flex-col justify-between items-center p-4 select-none">
+
+    <!-- Header / Brand Cooking Mama -->
+    <header class="w-full max-w-lg bg-pink-500 text-white text-center py-4 rounded-2xl shadow-lg border-4 border-yellow-300">
+        <h1 class="text-3xl font-extrabold tracking-wide drop-shadow-md">🍳 COOKING MAMA 🍳</h1>
+        <p class="text-sm font-semibold text-yellow-200">Dapur Ceria Mama!</p>
+    </header>
+
+    <!-- Main Game Container -->
+    <main class="w-full max-w-lg bg-white rounded-3xl p-6 shadow-xl my-4 border-4 border-pink-300 flex-1 flex flex-col justify-between">
+
+        <!-- Banner Penilaian Mama -->
+        <div id="mama-box" class="bg-yellow-100 border-2 border-yellow-400 p-3 rounded-xl flex items-center space-x-3 mb-4">
+            <div class="text-4xl">👩‍🍳</div>
+            <div>
+                <h3 class="font-bold text-pink-600 text-sm">Pesan dari Mama:</h3>
+                <p id="mama-dialogue" class="text-gray-700 text-xs font-medium">"Ayo buat Burger Spesial bersama Mama!"</p>
+            </div>
+        </div>
+
+        <!-- Tampilan Stage / Level -->
+        <div id="game-stage" class="flex-1 flex flex-col items-center justify-center py-6 text-center">
+
+            <!-- STAGE 0: MENU UTAMA -->
+            <div id="screen-start" class="space-y-4">
+                <div class="text-7xl mb-2">🍔</div>
+                <h2 class="text-2xl font-bold text-pink-600">Burger Spesial Mama</h2>
+                <p class="text-sm text-gray-500">Ikuti petunjuk Mama dan raih skor tertinggi!</p>
+                <button onclick="startGame()" class="bg-pink-500 hover:bg-pink-600 text-white font-bold text-lg px-8 py-3 rounded-full shadow-lg transform transition active:scale-95 border-b-4 border-pink-700">
+                    Mulai Memasak! 🚀
+                </button>
+            </div>
+
+            <!-- STAGE 1: CHOPPING (MEMOTONG DAGING) -->
+            <div id="screen-chop" class="hidden space-y-4 w-full">
+                <h2 class="text-xl font-bold text-pink-600">Tahap 1: Potong Daging & Sayuran!</h2>
+                <p class="text-xs text-gray-500">Klik tombol "Potong!" secepat mungkin!</p>
+                
+                <div id="chop-target" class="text-7xl transition-transform duration-100">🥩</div>
+                
+                <!-- Progress Bar -->
+                <div class="w-full bg-gray-200 rounded-full h-6 border-2 border-pink-400 overflow-hidden">
+                    <div id="chop-progress" class="bg-pink-500 h-full w-0 transition-all duration-150"></div>
+                </div>
+
+                <button onclick="chopAction()" class="bg-yellow-400 hover:bg-yellow-500 text-pink-800 font-extrabold text-xl px-10 py-4 rounded-full shadow-md active:scale-90 border-b-4 border-yellow-600">
+                    🔪 POTONG!
+                </button>
+            </div>
+
+            <!-- STAGE 2: COOKING (MEMASAK DAGING) -->
+            <div id="screen-cook" class="hidden space-y-4 w-full">
+                <h2 class="text-xl font-bold text-pink-600">Tahap 2: Panggang Daging!</h2>
+                <p class="text-xs text-gray-500">Tekan "Angkat Daging!" saat indikator tepat berada di area hijau!</p>
+                
+                <div id="pan" class="text-7xl my-2">🍳</div>
+
+                <!-- Timing Bar -->
+                <div class="relative w-full bg-gray-200 h-8 rounded-full overflow-hidden border-2 border-gray-400">
+                    <!-- Zone Sempurna (Hijau) -->
+                    <div class="absolute left-[65%] w-[20%] h-full bg-green-400 opacity-80"></div>
+                    <!-- Indicator Bar -->
+                    <div id="cook-indicator" class="absolute top-0 left-0 w-3 h-full bg-red-600 rounded-full"></div>
+                </div>
+
+                <button onclick="stopCook()" class="bg-orange-500 hover:bg-orange-600 text-white font-extrabold text-lg px-8 py-3 rounded-full shadow-md active:scale-95 border-b-4 border-orange-700">
+                    🔥 Angkat Daging!
+                </button>
+            </div>
+
+            <!-- STAGE 3: RESULT / HASIL -->
+            <div id="screen-result" class="hidden space-y-4">
+                <div id="result-icon" class="text-7xl">✨</div>
+                <h2 id="result-title" class="text-2xl font-black text-pink-600">Selesai!</h2>
+                <p id="result-score" class="text-lg font-bold text-gray-700">Skor Kamu: 100</p>
+                <div id="result-stars" class="text-3xl">⭐⭐⭐</div>
+                
+                <button onclick="resetGame()" class="bg-pink-500 hover:bg-pink-600 text-white font-bold text-md px-6 py-3 rounded-full shadow-lg border-b-4 border-pink-700">
+                    Coba Lagi 🔄
+                </button>
+            </div>
+
+        </div>
+
+        <!-- Footer Progress Level -->
+        <footer class="border-t pt-3 flex justify-around text-xs font-bold text-gray-400">
+            <span id="step-1" class="text-pink-500">1. Potong</span>
+            <span id="step-2">2. Panggang</span>
+            <span id="step-3">3. Penyajian</span>
+        </footer>
+
+    </main>
+
+    <!-- Footer Copyright -->
+    <p class="text-xs text-pink-400 font-semibold">Dibuat dengan Tailwind CSS & JavaScript</p>
+
+    <!-- Logic Game JavaScript -->
+    <script>
+        let gameState = {
+            chopCount: 0,
+            requiredChops: 12,
+            cookInterval: null,
+            cookPos: 0,
+            cookSpeed: 2,
+            cookDirection: 1,
+            score: 0
+        };
+
+        function setMamaDialogue(text) {
+            document.getElementById('mama-dialogue').innerText = text;
+        }
+
+        function startGame() {
+            gameState.score = 0;
+            gameState.chopCount = 0;
+            document.getElementById('screen-start').classList.add('hidden');
+            document.getElementById('screen-chop').classList.remove('hidden');
+            
+            document.getElementById('step-1').classList.add('text-pink-500');
+            setMamaDialogue('"Potong dagingnya dengan cepat!"');
+        }
+
+        // Tahap 1: Memotong
+        function chopAction() {
+            gameState.chopCount++;
+            let percentage = (gameState.chopCount / gameState.requiredChops) * 100;
+            document.getElementById('chop-progress').style.width = percentage + '%';
+
+            // Animasi potong
+            let target = document.getElementById('chop-target');
+            target.classList.add('scale-125');
+            setTimeout(() => target.classList.remove('scale-125'), 100);
+
+            if (gameState.chopCount >= gameState.requiredChops) {
+                gameState.score += 50;
+                startCookingStage();
+            }
+        }
+
+        // Tahap 2: Memasak
+        function startCookingStage() {
+            document.getElementById('screen-chop').classList.add('hidden');
+            document.getElementById('screen-cook').classList.remove('hidden');
+            
+            document.getElementById('step-1').classList.remove('text-pink-500');
+            document.getElementById('step-2').classList.add('text-pink-500');
+            setMamaDialogue('"Panggang sampai matang sempurna, jangan sampai gosong!"');
+
+            let indicator = document.getElementById('cook-indicator');
+            gameState.cookPos = 0;
+            gameState.cookDirection = 1;
+
+            gameState.cookInterval = setInterval(() => {
+                gameState.cookPos += gameState.cookSpeed * gameState.cookDirection;
+                if (gameState.cookPos >= 95 || gameState.cookPos <= 0) {
+                    gameState.cookDirection *= -1;
+                }
+                indicator.style.left = gameState.cookPos + '%';
+            }, 20);
+        }
+
+        function stopCook() {
+            clearInterval(gameState.cookInterval);
+
+            // Hitung skor berdasarkan akurasi area hijau (65% - 85%)
+            if (gameState.cookPos >= 65 && gameState.cookPos <= 85) {
+                gameState.score += 50; // Sempurna
+            } else if (gameState.cookPos >= 50 && gameState.cookPos <= 90) {
+                gameState.score += 30; // Cukup baik
+            } else {
+                gameState.score += 10; // Terlalu mentah / gosong
+            }
+
+            showResults();
+        }
+
+        // Tahap 3: Hasil Akhir
+        function showResults() {
+            document.getElementById('screen-cook').classList.add('hidden');
+            document.getElementById('screen-result').classList.remove('hidden');
+
+            document.getElementById('step-2').classList.remove('text-pink-500');
+            document.getElementById('step-3').classList.add('text-pink-500');
+
+            let title = document.getElementById('result-title');
+            let scoreText = document.getElementById('result-score');
+            let stars = document.getElementById('result-stars');
+            let icon = document.getElementById('result-icon');
+
+            scoreText.innerText = "Skor Akhir: " + gameState.score + " / 100";
+
+            if (gameState.score >= 90) {
+                title.innerText = "Luar Biasa!";
+                stars.innerText = "⭐⭐⭐";
+                icon.innerText = "🍔✨";
+                setMamaDialogue('"Bahkan lebih baik dari Mama! Sempurna!"');
+            } else if (gameState.score >= 60) {
+                title.innerText = "Bagus Sekali!";
+                stars.innerText = "⭐⭐";
+                icon.innerText = "🍔";
+                setMamaDialogue('"Mama bangga padamu, hasil yang bagus!"');
+            } else {
+                title.innerText = "Jangan Menyerah!";
+                stars.innerText = "⭐";
+                icon.innerText = "🍞";
+                setMamaDialogue('"Jangan khawatir, Mama akan membantumu memperbaikinya!"');
+            }
+        }
+
+        function resetGame() {
+            document.getElementById('screen-result').classList.add('hidden');
+            document.getElementById('screen-start').classList.remove('hidden');
+            
+            document.getElementById('step-1').classList.remove('text-pink-500');
+            document.getElementById('step-2').classList.remove('text-pink-500');
+            document.getElementById('step-3').classList.remove('text-pink-500');
+            
+            document.getElementById('chop-progress').style.width = '0%';
+            setMamaDialogue('"Ayo buat Burger Spesial bersama Mama!"');
+        }
+    </script>
+</body>
+</html>
